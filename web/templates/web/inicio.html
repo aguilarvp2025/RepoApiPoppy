@@ -1,0 +1,38 @@
+{% extends 'web/base.html' %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Panel general</h1>
+<p class="subtitulo">Resumen de la plantilla de la empresa.</p>
+
+<section class="tarjetas">
+    <a class="tarjeta" href="{% url 'lista' 'departamentos' %}">
+        <span class="tarjeta-numero" data-contar="{{ resumen.departamentos }}">{{ resumen.departamentos }}</span>
+        <span class="tarjeta-texto">Departamentos</span>
+    </a>
+    <a class="tarjeta" href="{% url 'lista' 'puestos' %}">
+        <span class="tarjeta-numero" data-contar="{{ resumen.puestos }}">{{ resumen.puestos }}</span>
+        <span class="tarjeta-texto">Puestos</span>
+    </a>
+    <a class="tarjeta" href="{% url 'lista' 'empleados' %}">
+        <span class="tarjeta-numero" data-contar="{{ resumen.empleados }}">{{ resumen.empleados }}</span>
+        <span class="tarjeta-texto">Empleados</span>
+    </a>
+    <div class="tarjeta tarjeta-destacada">
+        <span class="tarjeta-numero">${{ resumen.nomina|floatformat:2 }}</span>
+        <span class="tarjeta-texto">Nómina total</span>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Empleados por departamento</h2>
+    {% for d in resumen.por_departamento %}
+    <div class="barra-fila">
+        <span class="barra-etiqueta">{{ d.nombre }}</span>
+        <div class="barra"><div class="barra-relleno" data-valor="{{ d.total }}" data-total="{{ resumen.empleados }}"></div></div>
+        <span class="barra-valor">{{ d.total }}</span>
+    </div>
+    {% empty %}
+    <p class="vacio">Aún no hay departamentos. <a href="{% url 'nuevo' 'departamentos' %}">Crea el primero</a>.</p>
+    {% endfor %}
+</section>
+{% endblock %}

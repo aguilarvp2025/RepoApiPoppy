@@ -1,0 +1,42 @@
+{% extends 'web/base.html' %}
+{% block titulo %}{% if editando %}Editar{% else %}Nuevo{% endif %} {{ cfg.singular }}{% endblock %}
+{% block contenido %}
+<h1>{% if editando %}Editar{% else %}Nuevo{% endif %} {{ cfg.singular }}</h1>
+
+{% if errores %}
+<div class="aviso aviso-error" role="alert">
+    <ul>{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" class="formulario" id="formulario" novalidate data-entidad="{{ entidad }}">
+    {% csrf_token %}
+    {% for c in campos %}
+    <div class="campo">
+        <label for="id_{{ c.name }}">{{ c.label }}{% if c.requerido %} <span class="req">*</span>{% endif %}</label>
+
+        {% if c.tipo == 'select' %}
+        <select id="id_{{ c.name }}" name="{{ c.name }}" {% if c.requerido %}required{% endif %}>
+            <option value="">— Selecciona —</option>
+            {% for o in c.opciones %}
+            <option value="{{ o.valor }}" {% if o.base %}data-base="{{ o.base|stringformat:'s' }}"{% endif %} {% if o.seleccionada %}selected{% endif %}>{{ o.texto }}</option>
+            {% endfor %}
+        </select>
+        {% elif c.tipo == 'number' %}
+        <input type="number" id="id_{{ c.name }}" name="{{ c.name }}" value="{{ c.valor }}" step="0.01" min="0.01" max="99999999.99" {% if c.requerido %}required{% endif %}>
+        {% elif c.tipo == 'date' %}
+        <input type="date" id="id_{{ c.name }}" name="{{ c.name }}" value="{{ c.valor }}" {% if c.requerido %}required{% endif %}>
+        {% else %}
+        <input type="text" id="id_{{ c.name }}" name="{{ c.name }}" value="{{ c.valor }}" {% if c.maxlength %}maxlength="{{ c.maxlength }}"{% endif %} {% if c.requerido %}required{% endif %} autocomplete="off">
+        {% endif %}
+
+        <small class="error-campo" data-error-de="{{ c.name }}"></small>
+    </div>
+    {% endfor %}
+
+    <div class="acciones">
+        <a class="btn btn-secundario" href="{% url 'lista' entidad %}">Cancelar</a>
+        <button type="submit" class="btn btn-primario">{% if editando %}Guardar cambios{% else %}Crear{% endif %}</button>
+    </div>
+</form>
+{% endblock %}

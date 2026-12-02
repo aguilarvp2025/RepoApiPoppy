@@ -1,0 +1,49 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titulo %}Poppy{% endblock %} · Poppy RH</title>
+    <link rel="stylesheet" href="{% static 'web/css/style.css' %}">
+    <script src="{% static 'web/js/app.js' %}" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="marca" href="{% url 'inicio' %}">🌼 Poppy <span>RH</span></a>
+        <nav>
+            <a href="{% url 'inicio' %}" class="{% if seccion == 'inicio' %}activo{% endif %}">Inicio</a>
+            <a href="{% url 'lista' 'departamentos' %}" class="{% if seccion == 'departamentos' %}activo{% endif %}">Departamentos</a>
+            <a href="{% url 'lista' 'puestos' %}" class="{% if seccion == 'puestos' %}activo{% endif %}">Puestos</a>
+            <a href="{% url 'lista' 'empleados' %}" class="{% if seccion == 'empleados' %}activo{% endif %}">Empleados</a>
+        </nav>
+    </header>
+
+    <main class="contenedor">
+        {% if messages %}
+        <div class="avisos">
+            {% for m in messages %}
+            <div class="aviso aviso-{{ m.tags }}" role="alert">
+                <span>{{ m }}</span>
+                <button type="button" class="aviso-cerrar" aria-label="Cerrar">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <footer class="pie">Poppy RH · Proyecto Django + cliente Java</footer>
+
+    <dialog id="dialogo-confirmar">
+        <form method="dialog">
+            <h3>¿Eliminar registro?</h3>
+            <p id="dialogo-texto">Esta acción no se puede deshacer.</p>
+            <div class="acciones">
+                <button value="cancelar" class="btn btn-secundario">Cancelar</button>
+                <button value="ok" class="btn btn-peligro">Sí, eliminar</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

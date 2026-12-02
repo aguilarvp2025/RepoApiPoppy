@@ -74,3 +74,23 @@ class EmpleadoService(Servicio):
     def validar(self, empleado):
         if empleado.salario < empleado.puesto.salario_base:
             raise ErrorNegocio("El salario es menor al salario base del puesto")
+
+
+class ResumenService:
+    """Datos agregados para el panel principal de la web."""
+
+    def obtener(self):
+        from django.db.models import Count, Sum
+
+        por_departamento = (
+            Departamento.objects.annotate(total=Count('puestos__empleados'))
+            .order_by('-total', 'nombre')
+        )
+        nomina = Empleado.objects.aggregate(t=Sum('salario'))['t'] or 0
+        return {
+            'departamentos': Departamento.objects.count(),
+            'puestos': Puesto.objects.count(),
+            'empleados': Empleado.objects.count(),
+            'nomina': nomina,
+            'por_departamento': por_departamento,
+        }

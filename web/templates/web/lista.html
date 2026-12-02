@@ -1,0 +1,36 @@
+{% extends 'web/base.html' %}
+{% block titulo %}{{ cfg.titulo }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+    <h1>{{ cfg.titulo }}</h1>
+    <a class="btn btn-primario" href="{% url 'nuevo' entidad %}">+ Nuevo {{ cfg.singular }}</a>
+</div>
+
+<input type="search" id="buscador" class="buscador" placeholder="Buscar en {{ cfg.titulo|lower }}…" aria-label="Buscar">
+
+<div class="tabla-envoltura">
+<table class="tabla" id="tabla">
+    <thead>
+        <tr>
+            {% for c in cfg.columnas %}<th>{{ c }}</th>{% endfor %}
+            <th class="col-acciones">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fila in filas %}
+        <tr>
+            {% for celda in fila.celdas %}<td>{{ celda }}</td>{% endfor %}
+            <td class="col-acciones">
+                <a class="btn btn-secundario btn-chico" href="{% url 'editar' entidad fila.id %}">Editar</a>
+                <form method="post" action="{% url 'eliminar' entidad fila.id %}" class="en-linea" data-confirmar="¿Eliminar este {{ cfg.singular }}?">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+<p class="vacio" id="sin-resultados" {% if filas %}hidden{% endif %}>No hay registros que mostrar.</p>
+{% endblock %}
